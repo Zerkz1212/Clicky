@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clicky — AI Desktop Companion &amp; Executor by Zerkz</title>
+<style>
+  :root {
+    --bg: #07080f;
+    --sidebar: #0a0b14;
+    --card: #0c0e1b;
+    --border: #1b1e36;
+    --accent: #7c5cff;
+    --accent-glow: rgba(124, 92, 255, 0.35);
+    --text: #f8fafc;
+    --muted: #8b93b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% -10%, #171336 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  nav {
+    max-width: 1160px; margin: 0 auto; padding: 22px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+  .mini-orb {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 15%, var(--accent) 55%, transparent 75%);
+    box-shadow: 0 0 18px var(--accent);
+  }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .btn-pri {
+    background: var(--accent); color: #fff; border: none; border-radius: 12px;
+    padding: 12px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 26px var(--accent-glow); transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-pri:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,92,255,0.5); }
+  .btn-sec {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 22px; font-size: 14px; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: 0.2s;
+  }
+  .btn-sec:hover { border-color: var(--accent); }
+
+  .hero {
+    max-width: 1020px; margin: 36px auto 64px; padding: 0 24px; text-align: center;
+  }
+  .pill {
+    display: inline-block; background: var(--card); border: 1px solid var(--border);
+    color: #c4b5fd; border-radius: 999px; padding: 6px 16px; font-size: 12px;
+    font-weight: 700; letter-spacing: 0.8px; margin-bottom: 22px;
+  }
+  .orb-stage {
+    width: 128px; height: 128px; margin: 0 auto 24px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .orb-halo {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,0.55) 0%, rgba(124,92,255,0.12) 55%, transparent 72%);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .orb-ring {
+    width: 76px; height: 76px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.65);
+    display: flex; align-items: center; justify-content: center; position: relative; z-index: 2;
+  }
+  .orb-star {
+    width: 34px; height: 34px; background: #fff;
+    clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+    filter: drop-shadow(0 0 10px #fff);
+  }
+  @keyframes pulse { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.08); } }
+
+  h1 { font-size: clamp(36px, 5vw, 58px); font-weight: 800; line-height: 1.12; margin-bottom: 18px; }
+  h1 span { background: linear-gradient(90deg, #a78bfa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { max-width: 660px; margin: 0 auto 30px; color: var(--muted); font-size: 17px; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  /* Interactive Demo Box */
+  .demo-wrap {
+    max-width: 860px; margin: 0 auto 80px; padding: 0 24px;
+  }
+  .demo-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .demo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .dots { display: flex; gap: 7px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #262b4a; }
+  .demo-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip {
+    background: #13162b; border: 1px solid #262b4d; color: #e2e8f0; border-radius: 10px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+  }
+  .chip:hover { border-color: var(--accent); background: #191d38; }
+  .bubble-out {
+    background: #080912; border: 1.5px solid var(--accent); border-radius: 14px;
+    padding: 16px 20px; font-size: 14px; color: #f8fafc; min-height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Grid Sections */
+  .sec { max-width: 1140px; margin: 0 auto 84px; padding: 0 24px; }
+  .sec-title { font-size: 30px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+  .sec-sub { color: var(--muted); text-align: center; margin-bottom: 36px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px; transition: 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .tag {
+    display: inline-block; background: #14172e; color: #a78bfa; border: 1px solid #262b4d;
+    border-radius: 8px; padding: 3px 9px; font-size: 11px; font-weight: 700; margin-bottom: 10px;
+  }
+  .card h3 { font-size: 17px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 13.5px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .step-num { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 1px; margin-bottom: 6px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 32px 24px; text-align: center;
+    color: var(--muted); font-size: 13px;
+  }
+  footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><div class="mini-orb"></div> Clicky</div>
+  <div class="nav-links">
+    <a href="#features">278 Modules</a>
+    <a href="#bond">Friendship Perks</a>
+    <a href="#setup">Quick Setup</a>
+    <a href="Clicky_For_Friends.zip" download class="btn-pri">Download .ZIP</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="pill">RELEASE 7.5  •  WINDOWS 10 / 11  •  278 CUSTOMIZABLE MODULES</div>
+  <div class="orb-stage">
+    <div class="orb-halo"></div>
+    <div class="orb-ring"><div class="orb-star"></div></div>
+  </div>
+  <h1>Your Floating AI Companion &amp; <span>Desktop Executor</span></h1>
+  <p>Clicky floats beside your cursor, sees your screen in high-DPI, points directly to buttons, launches games, plays chess against you, builds custom mini-apps, and automates your PC by voice or <strong>Alt + Space</strong>.</p>
+  <div class="cta-row">
+    <a href="Clicky_For_Friends.zip" download class="btn-pri">Download Clicky for Windows</a>
+    <a href="#features" class="btn-sec">Explore 278 Modules</a>
+  </div>
+</section>
+
+<div class="demo-wrap">
+  <div class="demo-card">
+    <div class="demo-top">
+      <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span style="font-size:12px; color:var(--muted); font-weight:700;">INTERACTIVE COMMAND PREVIEW</span>
+    </div>
+    <div class="demo-chips">
+      <button class="chip" onclick="runDemo('chess')">"Let's play chess"</button>
+      <button class="chip" onclick="runDemo('steam')">"Open Steam"</button>
+      <button class="chip" onclick="runDemo('vision')">"Where is the Play button?"</button>
+      <button class="chip" onclick="runDemo('maker')">"Make a reaction speed game"</button>
+      <button class="chip" onclick="runDemo('sched')">"Remind me to push update in 15 mins"</button>
+    </div>
+    <div class="bubble-out" id="demoOut">
+      <span>Click any command above to preview how Clicky responds on your desktop.</span>
+      <span style="color:#a78bfa; font-weight:700; font-size:12px;">+10 XP</span>
+    </div>
+  </div>
+</div>
+
+<section class="sec" id="features">
+  <h2 class="sec-title">278 Individually Customizable Modules</h2>
+  <p class="sec-sub">Every single module includes its own tuning slider, custom voice trigger alias, and instant toggle across 10 categories.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">VISION &amp; POINTING</span><h3>High-DPI Screen Vision</h3><p>Clicky reads your active window, explains errors, magnifies tiny text 2x, and glides across your monitor to point a gold arrow at exact buttons.</p></div>
+    <div class="card"><span class="tag">CREATOR STUDIO</span><h3>Playable Chess &amp; AI Mini-Apps</h3><p>Say "Let's play chess" to challenge Clicky on a dark-glass chess board, or ask him to build custom interactive HTML/JS mini-games on the spot.</p></div>
+    <div class="card"><span class="tag">EXECUTOR &amp; MACROS</span><h3>Multi-Step Voice Routines</h3><p>Chain commands like "Gaming mode" to launch Discord, open Steam, and adjust volume in one breath—plus an Alt + Space Spotlight command bar.</p></div>
+    <div class="card"><span class="tag">THEME ENGINE</span><h3>Full Color &amp; .clicky Profiles</h3><p>Customize every surface of the executor—backgrounds, sidebars, cards, borders, text, and orb glow—and export .clicky profiles to share with friends.</p></div>
+    <div class="card"><span class="tag">PRODUCTIVITY</span><h3>Tasks &amp; Auto-Scheduler</h3><p>Add tasks by voice, auto-schedule 30-minute focus blocks, and receive live hype-charged desktop nudges right when deadlines hit.</p></div>
+    <div class="card"><span class="tag">VOICE &amp; AUDIO</span><h3>Push-to-Talk + Live Mic Ring</h3><p>Low-latency Whisper v3 Turbo speech recognition with a real-time audio-reactive waveform ring around the orb and spoken SAPI replies.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="bond">
+  <h2 class="sec-title">Friendship &amp; Mood Perks</h2>
+  <p class="sec-sub">Toggle Mood Mode (Hyped, Zen, Playful, Overdrive) and level up your bond with Clicky to unlock perks.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">LEVEL 1  •  0 XP</span><h3>Dynamic Mood Aura</h3><p>Clicky shifts his orb aura and conversational vibe to match your selected mood personality.</p></div>
+    <div class="card"><span class="tag">LEVEL 2  •  50 XP</span><h3>Custom Voice Routines</h3><p>Unlock multi-step automation workflows and bonus XP for saving memories and completing scheduled tasks.</p></div>
+    <div class="card"><span class="tag">LEVEL 3+  •  100 XP</span><h3>Early Access Next-Update Pass</h3><p>Generates your personal <strong>ZERKZ-EA</strong> Early Access code for upcoming Clicky beta releases.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="setup">
+  <h2 class="sec-title">Get Started in 30 Seconds</h2>
+  <p class="sec-sub">Zero Python or coding setup required—just unzip and run.</p>
+  <div class="steps">
+    <div class="card"><div class="step-num">STEP 01</div><h3>Download &amp; Extract</h3><p>Download <strong>Clicky_For_Friends.zip</strong>, extract <strong>Clicky.exe</strong>, and double-click to launch.</p></div>
+    <div class="card"><div class="step-num">STEP 02</div><h3>Paste Free Groq Key</h3><p>Open <strong>API Credentials</strong> in the sidebar, click <em>Get Free Groq Key</em>, and paste it in.</p></div>
+    <div class="card"><div class="step-num">STEP 03</div><h3>Press \ or Alt + Space</h3><p>Press Backslash (<strong>\</strong>) to talk by voice or <strong>Alt + Space</strong> anywhere on Windows to type commands.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Clicky Desktop Companion</strong>  •  Made by <strong>Zerkz</strong></p>
+</footer>
+
+<script>
+const replies = {
+  chess: ["Chess board is ready! You are White, make your first move.", "+25 XP on Win"],
+  steam: ["Opening Steam right now.", "+10 XP"],
+  vision: ["Gliding to the Play button and pointing a gold arrow right at it!", "+15 XP"],
+  maker: ["Building your custom interactive reaction speed game and opening it in your browser!", "+20 XP"],
+  sched: ["Locked in! I will nudge you to push your update in 15 minutes.", "+10 XP"]
+};
+function runDemo(k) {
+  const [msg, xp] = replies[k];
+  document.getElementById("demoOut").innerHTML = `<span>${msg}</span><span style="color:#a78bfa;font-weight:700;font-size:12px;">${xp}</span>`;
+}
+</script>
+</body>
+</html>
