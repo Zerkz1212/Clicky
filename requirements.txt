@@ -1,9 +1,0 @@
-﻿PyQt6>=6.5.0
-numpy>=1.24.0
-scipy>=1.10.0
-sounddevice>=0.4.6
-edge-tts>=6.1.9
-imageio-ffmpeg>=0.4.9
-PyAudioWPatch>=0.2.12.6
-pywin32>=306
-pyinstaller>=6.0.0
