@@ -1,0 +1,17 @@
+﻿*.txt
+!requirements.txt
+*.json
+!version.json
+*.log
+*.bak
+*.wav
+*.mp3
+*.mp4
+*.exe
+*.zip
+*.spec
+__pycache__/
+build/
+dist/
+CommandCenter/
+ClickyApp/
